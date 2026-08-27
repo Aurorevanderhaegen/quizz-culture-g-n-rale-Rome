@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quizz de Latin - Rhétorique</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Garamond:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #f4efe6;
+            --card-bg: #fffdf9;
+            --primary: #8b0000; /* Rouge impérial */
+            --gold: #c5a059;
+            --text-color: #2c2416;
+            --border-color: #d4c5b0;
+            --correct-bg: #e2f0d9;
+            --correct-border: #385723;
+            --wrong-bg: #fce4d6;
+            --wrong-border: #c65911;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Garamond', serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            background-image: radial-gradient(#d4c5b0 1px, transparent 1px);
+            background-size: 20px 20px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background: var(--card-bg);
+            border: 3px solid var(--gold);
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            padding: 40px;
+            position: relative;
+        }
+
+        /* Décorations d'angles antiques */
+        .container::before, .container::after {
+            content: "🏛️";
+            position: absolute;
+            font-size: 24px;
+            top: 10px;
+        }
+        .container::before { left: 15px; }
+        .container::after { right: 15px; }
+
+        header {
+            text-align: center;
+            border-bottom: 2px solid var(--gold);
+            padding-bottom: 15px;
+            margin-bottom: 25px;
+        }
+
+        h1 {
+            font-family: 'Cinzel', serif;
+            color: var(--primary);
+            font-size: 2rem;
+            letter-spacing: 2px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e0d5c1;
+            border-radius: 4px;
+            margin-top: 15px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--primary);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .question-meta {
+            font-family: 'Cinzel', serif;
+            color: var(--gold);
+            font-weight: bold;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+        }
+
+        .question-text {
+            font-size: 1.3rem;
+            margin-bottom: 25px;
+            font-weight: bold;
+            line-height: 1.4;
+        }
+
+        .options-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option-btn {
+            background: #fdfbf7;
+            border: 1.5px solid var(--border-color);
+            border-radius: 8px;
+            padding: 15px 20px;
+            font-family: 'Garamond', serif;
+            font-size: 1.1rem;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: var(--text-color);
+        }
+
+        .option-btn:hover:not([disabled]) {
+            background: #f5ebd9;
+            border-color: var(--gold);
+            transform: translateX(4px);
+        }
+
+        .option-btn.correct {
+            background-color: var(--correct-bg) !important;
+            border-color: var(--correct-border) !important;
+            font-weight: bold;
+        }
+
+        .option-btn.wrong {
+            background-color: var(--wrong-bg) !important;
+            border-color: var(--wrong-border) !important;
+        }
+
+        .justification-box {
+            margin-top: 20px;
+            padding: 15px 20px;
+            border-left: 4px solid var(--gold);
+            background: #f9f4ec;
+            border-radius: 0 8px 8px 0;
+            display: none;
+            font-style: italic;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .next-btn {
+            margin-top: 25px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-family: 'Cinzel', serif;
+            font-size: 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            float: right;
+            display: none;
+            transition: background 0.2s;
+        }
+
+        .next-btn:hover {
+            background: #660000;
+        }
+
+        /* Écran de résultats */
+        .results-screen {
+            display: none;
+            text-align: center;
+        }
+
+        .results-screen h2 {
+            font-family: 'Cinzel', serif;
+            color: var(--primary);
+            font-size: 2.2rem;
+            margin-bottom: 15px;
+        }
+
+        .score-display {
+            font-size: 3rem;
+            font-family: 'Cinzel', serif;
+            color: var(--gold);
+            margin: 20px 0;
+        }
+
+        .restart-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 15px 35px;
+            font-family: 'Cinzel', serif;
+            font-size: 1.1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+
+        .restart-btn:hover {
+            background: #660000;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>ALMA MATER LATINA</h1>
+        <div class="progress-bar"><div class="progress-fill" id="progress"></div></div>
+    </header>
+
+    <div id="quiz-box">
+        <div class="question-meta" id="question-number">Question 1 / 23</div>
+        <div class="question-text" id="question-text">Chargement...</div>
+        
+        <div class="options-grid" id="options-container"></div>
+
+        <div class="justification-box" id="justification"></div>
+
+        <button class="next-btn" id="next-btn" onclick="nextQuestion()">Suivant ➔</button>
+        <div style="clear: both;"></div>
+    </div>
+
+    <div class="results-screen" id="results-box">
+        <h2>FINIS CORONAT OPUS</h2>
+        <p>Voici votre résultat pour ce test de latin :</p>
+        <div class="score-display" id="score-text">0 / 23</div>
+        <p id="feedback-text"></p>
+        <button class="restart-btn" onclick="restartQuiz()">Recommencer le Quizz</button>
+    </div>
+</div>
+
+<script>
+const quizData = [
+    {
+        question: "Quel empereur a instauré le Régime de la Tétrarchie à la fin du IIIe siècle ?",
+        options: ["Auguste", "Dioclétien", "Trajan", "Constantin"],
+        correct: 1,
+        justification: "Dioclétien a divisé l'Empire en quatre régions dirigées par deux Auguste et deux Césars pour restabiliser l'Empire."
+    },
+    {
+        question: "Quelle rivière franchie par Jules César en 49 av. J.-C. a marqué le début de la guerre civile ?",
+        options: ["Le Rubicon", "Le Tibre", "Le Pô", "Le Rhône"],
+        correct: 0,
+        justification: "En franchissant le Rubicon avec ses troupes, César a enfreint la loi romaine qui interdisait à un général en armes d'entrer en Italie."
+    },
+    {
+        question: "Qui a écrit la célèbre phrase « Alea iacta est » ?",
+        options: ["Cicéron", "Jules César", "Sénèque", "Virgile"],
+        correct: 1,
+        justification: "Jules César a prononcé cette phrase emblématique (« Le sort en est jeté ») au moment de traverser le Rubicon."
+    },
+    {
+        question: "En quelle année l'Empire romain d'Occident s'est-il effondré ?",
+        options: ["313 apr. J.-C.", "476 apr. J.-C.", "1453 apr. J.-C.", "27 av. J.-C."],
+        correct: 1,
+        justification: "L'année 476 marque la déposition du dernier empereur d'Occident, Romulus Augustule, par le chef germain Odoacre."
+    },
+    {
+        question: "Quel magistrat romain avait pour rôle de protéger les droits des plébéiens ?",
+        options: ["Le Consul", "Le Préteur", "Le Tribuns de la plèbe", "Le Censeur"],
+        correct: 2,
+        justification: "Le tribun de la plèbe possédait le droit de veto (intercessio) pour contrer les décisions des magistrats patriciens."
+    },
+    {
+        question: "Comment s'appelle l'enceinte sacrée limitant la ville de Rome d'un point de vue religieux ?",
+        options: ["Le Forum", "Le Pomerium", "Le Curia", "Le Limes"],
+        correct: 1,
+        justification: "Le Pomerium était la frontière religieuse et juridique à l'intérieur de laquelle il était interdit de porter des armes."
+    },
+    {
+        question: "Quel fameux général carthaginois a traversé les Alpes pour attaquer Rome ?",
+        options: ["Hamilcar Barca", "Scipion l'Africain", "Hannibal Barca", "Vercingétorix"],
+        correct: 2,
+        justification: "Hannibal Barca a mené une audacieuse expédition militaire à travers les Alpes durant la Deuxième Guerre Punique."
+    },
+    {
+        question: "Quel auteur romain est le célèbre rédacteur des Éneides ?",
+        options: ["Ovide", "Horace", "Virgile", "Catulle"],
+        correct: 2,
+        justification: "Virgile est l'auteur de l'Énéide, le grand poème épique retraçant les origines d'Énée et la fondation de la nation romaine."
+    },
+    {
+        question: "Quel était la fonction de la Via Appia à l'époque romaine ?",
+        options: ["Une aqueduc principal", "Une voie romaine stratégique", "Un temple pour Jupiter", "Une place de marché"],
+        correct: 1,
+        justification: "La Via Appia était l'une des premières et plus importantes voies romaines reliant Rome à Brindes (Brindisi)."
+    },
+    {
+        question: "Comment appelait-on le chef de famille qui détenait l'autorité absolue dans le foyer romain ?",
+        options: ["Pater familias", "Dominus", "Patricien", "Pontifex maximus"],
+        correct: 0,
+        justification: "Le Pater familias disposait de la patria potestas sur sa femme, ses enfants et ses esclaves."
+    },
+    {
+        question: "Quelle divinité romaine correspond au dieu grec Poséidon ?",
+        options: ["Jupiter", "Mars", "Neptune", "Vulcain"],
+        correct: 2,
+        justification: "Neptune est l'équivalent romain du dieu grec Poséidon, régnant sur les mers et les eaux fraîches."
+    },
+    {
+        question: "Qui sont les parents mythologiques des jumeaux Romulus et Rémus ?",
+        options: ["Jupiter et Vénus", "Mars et Rhéa Silvia", "Vulcain et Junon", "Mercure et Proserpine"],
+        correct: 1,
+        justification: "La vestale Rhéa Silvia aurait conçu les jumeaux avec le dieu de la guerre, Mars."
+    },
+    {
+        question: "Quelle créature mythologique est à moitié homme et à moitié taureau ?",
+        options: ["Le Centaure", "Le Minotaure", "La Chimère", "Le Satyre"],
+        correct: 1,
+        justification: "Le Minotaure vivait dans le Labyrinthe conçu par Dédale en Crète avant d'être vaincu par Thésée."
+    },
+    {
+        question: "Quel héros de la guerre de Troie est considéré comme l'ancêtre mythique des Romains ?",
+        options: ["Achille", "Ulysse", "Énée", "Hector"],
+        correct: 2,
+        justification: "Énée s'est enfui de Troie en flammes et a rejoint le Latium, posant les bases de la lignée romaine."
+    },
+    {
+        question: "Que gardait le chien à trois têtes, Cerbère ?",
+        options: ["Le temple de Jupiter", "L'entrée des Enfers", "La toison d'or", "La pomme d'or"],
+        correct: 1,
+        justification: "Cerbère est le chien de garde du royaume des morts (les Enfers / le domaine de Pluton)."
+    },
+    {
+        question: "Quel mot français dérive du latin « candida » (blanche) et désigne un postulant à un examen ?",
+        options: ["Candidat", "Diplômé", "Lauréat", "Élève"],
+        correct: 0,
+        justification: "Le 'candidatus' portait une toge extrêmement blanche (toga candida) lors des campagnes électorales à Rome."
+    },
+    {
+        question: "Le mot « travail » tire son origine du latin « tripalium ». Que désignait cet objet ?",
+        options: ["Un outil de labour", "Un instrument de torture à trois pieux", "Une table de marchand", "Un type de bouclier"],
+        correct: 1,
+        justification: "Le tripalium était un appareil composé de trois pieux utilisé pour immobiliser les chevaux ou torturer les esclaves."
+    },
+    {
+        question: "L'étymologie du mot « salaire » vient de « salarium ». À quoi faisait-il référence à l'origine ?",
+        options: ["À une portion de sel versée aux soldats", "À l'argent tiré du commerce", "Au pain donné aux pauvres", "Aux impôts de la cité"],
+        correct: 0,
+        justification: "Le 'salarium' désignait à l'origine la ration ou l'allocation de sel donnée aux soldats romains."
+    },
+    {
+        question: "Que signifie littéralement l'expression latine « Veni, vidi, vici » ?",
+        options: ["Je suis venu, j'ai vu, j'ai vaincu", "Vivre, aimer, vaincre", "La vérité vaincra toujours", "Vaincre sans péril"],
+        correct: 0,
+        justification: "Cette phrase succincte fut envoyée par Jules César au Sénat après sa victoire rapide à la bataille de Zéla."
+    },
+    {
+        question: "Que signifie l'abréviation « etc. » (et cetera) ?",
+        options: ["Et tout le reste", "Et ainsi de suite", "Et les autres personnes", "Et sans fin"],
+        correct: 0,
+        justification: "'Et cetera' se traduit littéralement par 'et le reste des choses' (ex : 'cetera' = les autres choses)."
+    },
+    {
+        question: "Quel souverain fut le tout premier roi mythique de Rome ?",
+        options: ["Numa Pompilius", "Romulus", "Tarquin le Superbe", "Tullus Hostilius"],
+        correct: 1,
+        justification: "Romulus a fondé la ville de Rome en 753 av. J.-C. et en est devenu le tout premier roi."
+    },
+    {
+        question: "Comment appelait-on les assemblées du peuple citoyen sous la République romaine ?",
+        options: ["Les Comices", "Le Sénat", "Le Triumvirat", "Le Curia"],
+        correct: 0,
+        justification: "Les comices (comitia) étaient les assemblées où les citoyens romains votaient les lois et élisaient les magistrats."
+    },
+    {
+        question: "En étymologie, que signifie l'expression « Carpe diem » d'Horace ?",
+        options: ["Pense au lendemain", "Cueille le jour présent", "Le temps guérit tout", "Chaque jour suffit sa peine"],
+        correct: 1,
+        justification: "'Carpe diem' signifie littéralement 'cueille le jour', invitant à profiter de l'instant présent sans se soucier de l'avenir."
+    }
+];
+
+let currentQuestion = 0;
+let score = 0;
+
+const questionNumberEl = document.getElementById("question-number");
+const questionTextEl = document.getElementById("question-text");
+const optionsContainerEl = document.getElementById("options-container");
+const justificationEl = document.getElementById("justification");
+const nextBtn = document.getElementById("next-btn");
+const progressEl = document.getElementById("progress");
+const quizBox = document.getElementById("quiz-box");
+const resultsBox = document.getElementById("results-box");
+const scoreText = document.getElementById("score-text");
+const feedbackText = document.getElementById("feedback-text");
+
+function loadQuestion() {
+    const q = quizData[currentQuestion];
+    questionNumberEl.textContent = `Question ${currentQuestion + 1} / ${quizData.length}`;
+    questionTextEl.textContent = q.question;
+    
+    // Mettre à jour la barre de progression
+    progressEl.style.width = `${((currentQuestion) / quizData.length) * 100}%`;
+
+    optionsContainerEl.innerHTML = "";
+    justificationEl.style.display = "none";
+    nextBtn.style.display = "none";
+
+    q.options.forEach((opt, index) => {
+        const btn = document.createElement("button");
+        btn.classList.add("option-btn");
+        btn.textContent = opt;
+        btn.onclick = () => selectOption(index);
+        optionsContainerEl.appendChild(btn);
+    });
+}
+
+function selectOption(index) {
+    const q = quizData[currentQuestion];
+    const buttons = optionsContainerEl.querySelectorAll(".option-btn");
+
+    buttons.forEach(btn => btn.disabled = true);
+
+    if (index === q.correct) {
+        buttons[index].classList.add("correct");
+        score++;
+    } else {
+        buttons[index].classList.add("wrong");
+        buttons[q.correct].classList.add("correct");
+    }
+
+    justificationEl.innerHTML = "<strong>Explication :</strong> " + q.justification;
+    justificationEl.style.display = "block";
+    nextBtn.style.display = "block";
+}
+
+function nextQuestion() {
+    currentQuestion++;
+    if (currentQuestion < quizData.length) {
+        loadQuestion();
+    } else {
+        showResults();
+    }
+}
+
+function showResults() {
+    quizBox.style.display = "none";
+    resultsBox.style.display = "block";
+    progressEl.style.width = "100%";
+    scoreText.textContent = `${score} / ${quizData.length}`;
+
+    if (score === quizData.length) {
+        feedbackText.textContent = "Magnifique ! Macte animo ! Une maîtrise parfaite des connaissances latines !";
+    } else if (score >= 15) {
+        feedbackText.textContent = "Très bon résultat ! Vos élèves de rhétorique ont de très solides bases.";
+    } else if (score >= 10) {
+        feedbackText.textContent = "Résultat correct ! Une bonne révision permettra de consolider le tout.";
+    } else {
+        feedbackText.textContent = "Niveau un peu juste. Quelques révisions s'imposent en ce début d'année !";
+    }
+}
+
+function restartQuiz() {
+    score = 0;
+    currentQuestion = 0;
+    resultsBox.style.display = "none";
+    quizBox.style.display = "block";
+    loadQuestion();
+}
+
+// Initialisation au chargement
+loadQuestion();
+</script>
+
+</body>
+</html>
